@@ -1,0 +1,32 @@
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,onSnapshot,doc,writeBatch,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {firebaseConfig,SHOP} from "./firebase-config.js";
+const db=getFirestore(initializeApp(firebaseConfig)),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cat="All",products=[],cart=JSON.parse(localStorage.getItem("cart")||"{}");
+document.title=SHOP.name;$("shop").textContent=SHOP.name;
+const save=()=>localStorage.setItem("cart",JSON.stringify(cart));
+const lines=()=>Object.entries(cart).map(([id,q])=>({p:products.find(x=>x.id===id),qty:q})).filter(l=>l.p&&l.p.stock>0).map(l=>({p:l.p,qty:Math.min(l.qty,l.p.stock)}));
+onSnapshot(collection(db,"products"),s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));draw();drawCart()});
+function draw(){const q=$("q").value.toLowerCase(),cs=["All",...new Set(products.map(p=>p.category).filter(Boolean))];if(!cs.includes(cat))cat="All";
+$("cats").innerHTML=cs.length>1?cs.map(c=>`<button data-cat="${esc(c)}" class="${c===cat?"on":""}">${esc(c)}</button>`).join(""):"";
+$("grid").innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)&&(cat==="All"||p.category===cat)).map(p=>`<div class="card"><img src="${esc(p.image||"")}" alt="" onerror="this.style.visibility='hidden'"><h3>${esc(p.name)}</h3><p>₹${Number(p.price)}${p.unit?" / "+esc(p.unit):""}</p>${p.minQty>1?`<small>Minimum order: ${Number(p.minQty)}</small>`:""}${p.stock>=(p.minQty||1)?`<button data-add="${p.id}">Add to cart</button>`:`<span class="err">Out of stock</span>`}</div>`).join("")||"<p>No items available yet.</p>"}
+function drawCart(){const L=lines();$("cnt").textContent=L.reduce((a,l)=>a+l.qty,0);
+$("lines").innerHTML=L.map(l=>`<div class="line"><span>${esc(l.p.name)}<br>₹${Number(l.p.price)}${l.p.unit?" / "+esc(l.p.unit):""}</span><span><button data-dec="${l.p.id}">−</button> ${l.qty} <button data-inc="${l.p.id}">+</button></span></div>`).join("")||"<p>Your cart is empty.</p>";
+$("tot").textContent=L.reduce((a,l)=>a+l.qty*Number(l.p.price),0)}
+document.addEventListener("click",e=>{const d=e.target.dataset;if(!d)return;
+const set=(id,n)=>{const p=products.find(x=>x.id===id);const m=Math.max(1,p.minQty||1),cur=cart[id]||0;n=Math.max(0,n);if(n>0&&n<m)n=n>cur?m:0;n=Math.min(n,p.stock);if(n<m)n=0;n?cart[id]=n:delete cart[id];save();drawCart()};
+if(d.cat){cat=d.cat;draw()}if(d.add)set(d.add,(cart[d.add]||0)+1);if(d.inc)set(d.inc,(cart[d.inc]||0)+1);if(d.dec)set(d.dec,(cart[d.dec]||0)-1)});
+$("q").oninput=draw;$("cartBtn").onclick=()=>$("cart").classList.remove("hide");$("close").onclick=()=>$("cart").classList.add("hide");
+$("checkout").onclick=()=>{if(lines().length){$("err").textContent="";$("modal").classList.remove("hide")}};
+$("cancel").onclick=()=>$("modal").classList.add("hide");
+$("f").onsubmit=async e=>{e.preventDefault();
+const name=$("name").value.trim(),phone=$("phone").value.replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
+if(!/^[6-9]\d{9}$/.test(phone)){$("err").textContent="Enter a valid 10-digit Indian mobile number.";return}
+const items=lines().map(l=>({id:l.p.id,name:l.p.name,price:Number(l.p.price),unit:l.p.unit||"",qty:l.qty}));if(!items.length)return;
+const total=items.reduce((a,i)=>a+i.price*i.qty,0);
+try{const b=writeBatch(db);b.set(doc(collection(db,"orders")),{name,phone,items,total,createdAt:serverTimestamp()});
+items.forEach(i=>b.update(doc(db,"products",i.id),{stock:increment(-i.qty)}));await b.commit();
+const msg=`New order\nName: ${name}\nMobile: +91${phone}\n\n${items.map(i=>`${i.name}${i.unit?" ("+i.unit+")":""} x ${i.qty} = ₹${i.price*i.qty}`).join("\n")}\n\nTotal: ₹${total}`;
+cart={};save();location.href=`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`}
+catch(x){$("err").textContent="Could not place order. Stock may have changed, please check your cart and retry."}};
