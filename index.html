@@ -64,6 +64,13 @@ h2 { margin:10px 0 20px; }
   padding:14px;
   box-shadow:0 2px 9px #00000012;
 }
+  .product-photo {
+  width:100%;
+  height:145px;
+  object-fit:contain;
+  background:#f5f6fa;
+  border-radius:9px;
+  }
 .product-art {
   height:125px;
   background:#eef2fa;
@@ -171,13 +178,44 @@ footer {
 </footer>
 
 <script>
+
 const items = [
-  {name:"Black Carry Bag",icon:"🛍️"},
-  {name:"White Carry Bags",icon:"🛍️"},
-  {name:"Plastic Container",icon:"🥡"},
-  {name:"ICE",icon:"🧊"},
-  {name:"Plastic Spoon",icon:"🥄"},
-  {name:"Wooden Spoon",icon:"🥄"}
+  {
+    name:"Black Carry Bag",
+    price:140,
+    icon:"🛍️",
+    image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600"
+  },
+  {
+    name:"White Carry Bags",
+    price:180,
+    icon:"🛍️",
+    image:"https://images.unsplash.com/photo-1605733513597-a8f8341084e6?w=600"
+  },
+  {
+    name:"Plastic Container",
+    price:40,
+    icon:"🥡",
+    image:"https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600"
+  },
+  {
+    name:"ICE",
+    price:70,
+    icon:"🧊",
+    image:"https://images.unsplash.com/photo-1517646458010-ea6ce7993328?w=600"
+  },
+  {
+    name:"Plastic Spoon",
+    price:30,
+    icon:"🥄",
+    image:"https://images.unsplash.com/photo-1494390248081-4e521a5940db?w=600"
+  },
+  {
+    name:"Wooden Spoon",
+    price:60,
+    icon:"🥄",
+    image:"https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=600"
+  }
 ];
 
 let cart = [];
@@ -186,9 +224,11 @@ function renderProducts(list=items) {
   document.getElementById("products").innerHTML =
     list.map((p) => `
       <div class="product">
-        <div class="product-art">${p.icon}</div>
+        <img class="product-photo"
+src="${p.image}"
+alt="${p.name}">
         <h3>${p.name}</h3>
-        <div class="price">Price: Confirm at counter</div>
+        <div class="price">Price: ₹${p.price}</div>
         <button onclick="addToCart('${p.name}')">
           Add to Cart
         </button>
