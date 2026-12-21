@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Online Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#142c50}
+header{background:#102d55;color:white;padding:20px}
+header h1{margin:0;color:#19c2c3}
+header p{margin:6px 0}
+.search{width:100%;padding:13px;border:0;border-radius:9px;margin-top:15px}
+.banner{background:#16b7c1;color:white;padding:30px 20px;margin:15px;border-radius:14px}
+.banner h2{font-size:30px;margin:0 0 10px}
+h2.section{padding:0 15px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}
+.card{background:white;padding:10px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+.card img{width:100%;height:145px;object-fit:cover;border-radius:8px}
+.card h3{font-size:15px;margin:9px 0}
+.price{color:#e53935;font-weight:bold}
+button{background:#08aeb7;color:white;border:0;padding:11px;border-radius:8px;cursor:pointer}
+.card button{width:100%;margin-top:8px}
+.cart{background:white;margin:15px;padding:16px;border-radius:12px}
+footer{text-align:center;background:#102d55;color:white;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MY STORE 🛍️</h1>
+<p>Shop Smart. Live Better.</p>
+<input class="search" id="search"
+placeholder="Search products..."
+oninput="showProducts()">
+</header>
+
+<div class="banner">
+<h2>Big Shopping Sale!</h2>
+<p>Discover amazing products at great prices.</p>
+<strong>Welcome to our online store!</strong>
+</div>
+
+<h2 class="section">Featured Products</h2>
+<div class="products" id="products"></div>
+
+<div class="cart">
+<h2>🛒 Your Shopping Cart</h2>
+<div id="cartItems">Your cart is empty.</div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="alert('This is a demo store. Online ordering will be added later.')">Continue</button>
+</div>
+
+<footer>
+<p>MY STORE</p>
+<p>Thank you for shopping with us!</p>
+</footer>
+
+<script>
+const items=[
+{name:"Men's T-Shirt",price:499,img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"},
+{name:"Sports Shoes",price:1499,img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"},
+{name:"Smart Watch",price:2499,img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"},
+{name:"Handbag",price:999,img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500"},
+{name:"Headphones",price:1299,img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"},
+{name:"Sunglasses",price:599,img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=500"}
+];
+
+let cart=[];
+
+function showProducts(){
+const q=document.getElementById("search").value.toLowerCase();
+document.getElementById("products").innerHTML=items
+.map((p,i)=>({p,i}))
+.filter(x=>x.p.name.toLowerCase().includes(q))
+.map(({p,i})=>`
+<div class="card">
+<img src="${p.img}" alt="${p.name}">
+<h3>${p.name}</h3>
+<div class="price">₹${p.price}</div>
+<button onclick="addToCart(${i})">Add to Cart</button>
+</div>`).join("");
+}
+
+function addToCart(i){
+cart.push(items[i]);
+showCart();
+}
+
+function showCart(){
+document.getElementById("cartItems").innerHTML=
+cart.length ? cart.map(p=>`<p>${p.name} — ₹${p.price}</p>`).join(""):"Your cart is empty.";
+document.getElementById("total").innerText=
+"Total: ₹"+cart.reduce((sum,p)=>sum+p.price,0);
+}
+
+showProducts();
+</script>
+</body>
+</html>
