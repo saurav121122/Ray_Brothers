@@ -1,0 +1,9 @@
+// 1) Paste your Firebase web-app config here (Firebase Console > Project settings > Your apps)
+export const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  appId: "PASTE_APP_ID"
+};
+// 2) Shop settings. whatsapp = country code + number, digits only (India: 91XXXXXXXXXX)
+export const SHOP = { name: "Ray Brother's", whatsapp: "919999999999", adminEmail: "you@example.com" };
