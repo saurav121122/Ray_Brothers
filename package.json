@@ -1,9 +1,8 @@
-
 {
-  "name": "my-online-store",
+  "name": "ray-brothers",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "echo Static ecommerce website ready"
+    "build": "mkdir -p dist && cp index.html dist/index.html"
   }
 }
