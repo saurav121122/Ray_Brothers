@@ -1,0 +1,6 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shop</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1 id="shop">Shop</h1><button id="cartBtn">Cart (<span id="cnt">0</span>)</button></header>
+<main><input id="q" type="search" placeholder="Search items" style="width:100%"><div id="cats" class="tabs" style="flex-wrap:wrap;margin-top:12px"></div><div id="grid" class="grid"></div></main>
+<aside id="cart" class="drawer hide"><h2>Your cart</h2><div id="lines"></div><p><b>Total: ₹<span id="tot">0</span></b></p><button id="checkout" class="pri">Place order</button> <button id="close">Close</button></aside>
+<div id="modal" class="modal hide"><form id="f"><h2 style="margin:0">Your details</h2><input id="name" placeholder="Full name" required minlength="2" maxlength="60"><input id="phone" placeholder="10-digit Indian mobile number" inputmode="numeric" required><p id="err" class="err"></p><button class="pri">Confirm order</button><button type="button" id="cancel">Cancel</button></form></div>
+<script type="module" src="store.js"></script></body></html>
