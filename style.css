@@ -42,3 +42,7 @@ header h1{letter-spacing:.3px}
 .tabs .on{background:#7e22ce;border-color:#7e22ce;color:#fff}
 .info{border-left:5px solid #7e22ce}
 .stat{border-top:4px solid #7e22ce}
+.brand{display:flex;flex-direction:column;line-height:1.25}
+.brand small{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:#fcd34d;font-weight:600}
+.brand em{font-size:.85rem;color:#ffe4f1;font-style:italic}
+.menu{top:96px}#cats,.info{scroll-margin-top:105px}
