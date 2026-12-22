@@ -10,7 +10,7 @@ const lines=()=>Object.entries(cart).map(([id,q])=>({p:products.find(x=>x.id===i
 onSnapshot(collection(db,"products"),s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));draw();drawCart()},()=>{$("grid").innerHTML='<p class="err">Could not load items. Please check the Firebase config and rules.</p>'});
 function draw(){const q=$("q").value.toLowerCase(),cs=["All",...new Set(products.map(p=>p.category).filter(Boolean))];if(!cs.includes(cat))cat="All";
 $("cats").innerHTML=cs.length>1?cs.map(c=>`<button data-cat="${esc(c)}" class="${c===cat?"on":""}">${esc(c)}</button>`).join(""):"";
-$("grid").innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)&&(cat==="All"||p.category===cat)).map(p=>`<div class="card"><img src="${esc(p.image||"")}" alt="" onerror="this.style.visibility='hidden'"><h3>${esc(p.name)}</h3><p>₹${Number(p.price)}${p.unit?" / "+esc(p.unit):""}</p>${p.minQty>1?`<small>Minimum order: ${Number(p.minQty)}</small>`:""}${p.stock>=(p.minQty||1)?`<button data-add="${p.id}">Add to cart</button>`:`<span class="err">Out of stock</span>`}</div>`).join("")||"<p>No items available yet.</p>"}
+$("grid").innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)&&(cat==="All"||p.category===cat)).map(p=>`<div class="card">${p.image?`<img src="${esc(p.image)}" alt="" onerror="this.style.display='none'">`:""}<h3>${esc(p.name)}</h3><p>₹${Number(p.price)}${p.unit?" / "+esc(p.unit):""}</p>${p.minQty>1?`<small>Minimum order: ${Number(p.minQty)}</small>`:""}${p.stock>=(p.minQty||1)?`<button data-add="${p.id}">Add to cart</button>`:`<span class="err">Out of stock</span>`}</div>`).join("")||"<p>No items available yet.</p>"}
 function drawCart(){const L=lines();$("cnt").textContent=L.reduce((a,l)=>a+l.qty,0);
 $("lines").innerHTML=L.map(l=>`<div class="line"><span>${esc(l.p.name)}<br>₹${Number(l.p.price)}${l.p.unit?" / "+esc(l.p.unit):""}</span><span><button data-dec="${l.p.id}">−</button> ${l.qty} <button data-inc="${l.p.id}">+</button></span></div>`).join("")||"<p>Your cart is empty.</p>";
 $("tot").textContent=L.reduce((a,l)=>a+l.qty*Number(l.p.price),0)}
@@ -36,3 +36,15 @@ mn.onclick=e=>{const a=e.target.closest("a");if(!a)return;mn.classList.add("hide
 $("aboutTxt").textContent=SHOP.about||"Ray Brother's is your neighbourhood general store for daily needs and packing items.";
 $("contactTxt").innerHTML=[SHOP.phone&&`Phone: <a href="tel:${esc(SHOP.phone)}">${esc(SHOP.phone)}</a>`,`WhatsApp: <a href="https://wa.me/${esc(SHOP.whatsapp)}">Chat with us</a>`,SHOP.address&&`Address: ${esc(SHOP.address)}`].filter(Boolean).join("<br>");
 $("since").textContent="Since "+(SHOP.since||"1940");$("tag").textContent=SHOP.tagline||"Trust in every pack";
+
+let slides=[],si=0,timer;
+const safe=u=>/^(https?:|#|\/)/.test(u||"");
+const run=()=>{clearInterval(timer);if(slides.length>1)timer=setInterval(()=>go(si+1),4000)};
+onSnapshot(collection(db,"banners"),s=>{slides=s.docs.map(d=>d.data()).filter(b=>b.active&&b.image).sort((a,b)=>(a.order||0)-(b.order||0));build()},()=>{});
+function build(){const sl=$("slider");clearInterval(timer);if(!slides.length){sl.classList.add("hide");return}sl.classList.remove("hide");
+$("track").innerHTML=slides.map(b=>{const c=`<img src="${esc(b.image)}" alt="${esc(b.title||"Banner")}" draggable="false">${b.title?`<span class="cap">${esc(b.title)}</span>`:""}`;return safe(b.link)?`<a class="slide" href="${esc(b.link)}">${c}</a>`:`<div class="slide">${c}</div>`}).join("");
+$("dots").innerHTML=slides.length>1?slides.map((_,i)=>`<button data-s="${i}" aria-label="Banner ${i+1}"></button>`).join(""):"";go(0);run()}
+function go(i){si=(i+slides.length)%slides.length;$("track").style.transform=`translateX(-${si*100}%)`;[...$("dots").children].forEach((d,k)=>d.classList.toggle("on",k===si))}
+$("dots").onclick=e=>{const i=e.target.dataset.s;if(i!==undefined){go(+i);run()}};
+let x0=null;$("slider").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+$("slider").addEventListener("touchend",e=>{if(x0===null||slides.length<2)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(si+(dx<0?1:-1));run()}x0=null});
