@@ -5,9 +5,9 @@ import {firebaseConfig,SHOP} from "./firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let unsub=[];
-$("login").onsubmit=async e=>{e.preventDefault();try{await signInWithEmailAndPassword(auth,$("em").value,$("pw").value)}catch{$("lerr").textContent="Wrong email or password."}};
+$("login").onsubmit=async e=>{e.preventDefault();const em=$("em").value,pw=$("pw").value;$("login").reset();$("lerr").textContent="";try{await signInWithEmailAndPassword(auth,em,pw)}catch(x){const M={"auth/invalid-credential":"Wrong email or password, or this admin user was not created in Firebase.","auth/wrong-password":"Wrong password.","auth/user-not-found":"No such user in Firebase Authentication.","auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase.","auth/configuration-not-found":"Email/Password sign-in is not enabled in Firebase.","auth/unauthorized-domain":"This website domain is not added in Firebase Authentication > Settings > Authorized domains.","auth/invalid-api-key":"Firebase config in firebase-config.js is wrong (apiKey).","auth/api-key-not-valid.-please-pass-a-valid-api-key.":"Firebase config in firebase-config.js is wrong (apiKey).","auth/network-request-failed":"Network problem. Check your internet.","auth/too-many-requests":"Too many attempts. Wait a few minutes and retry."};$("lerr").textContent=(M[x.code]||"Login failed.")+" ("+(x.code||"unknown")+")"}};
 $("out").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];const ok=u&&u.email===SHOP.adminEmail;
+onAuthStateChanged(auth,u=>{unsub.forEach(f=>f());unsub=[];const ok=u&&u.email===SHOP.adminEmail;if(!ok)$("login").reset();
 $("login").classList.toggle("hide",!!ok);$("app").classList.toggle("hide",!ok);$("out").classList.toggle("hide",!ok);
 if(u&&!ok){$("lerr").textContent="This account is not the admin.";signOut(auth)}
 if(ok){unsub.push(onSnapshot(collection(db,"products"),s=>products(s.docs.map(d=>({id:d.id,...d.data()})))));
