@@ -6,5 +6,5 @@ export const firebaseConfig = {
   appId: "PASTE_APP_ID"
 };
 // 2) Shop settings. whatsapp = country code + number, digits only (India: 91XXXXXXXXXX)
-export const SHOP = { name: "Ray Brother's", whatsapp: "919999999999", adminEmail: "you@example.com",
-  phone: "+919999999999", address: "Your shop address", about: "Ray Brother's is your neighbourhood general store for daily needs and packing items." };
+export const SHOP = { name: "Ray Brother's", whatsapp: "+919875431857", adminEmail: "you@example.com",
+  phone: "+919883214751", address: "Your shop address", about: "Ray Brother's is your neighbourhood general store for daily needs and packing items." };
