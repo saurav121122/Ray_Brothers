@@ -35,3 +35,4 @@ const mn=$("menu");$("menuBtn").onclick=()=>{mn.classList.toggle("hide");$("menu
 mn.onclick=e=>{const a=e.target.closest("a");if(!a)return;mn.classList.add("hide");if(a.dataset.go==="home"){e.preventDefault();cat="All";draw();scrollTo({top:0,behavior:"smooth"})}};
 $("aboutTxt").textContent=SHOP.about||"Ray Brother's is your neighbourhood general store for daily needs and packing items.";
 $("contactTxt").innerHTML=[SHOP.phone&&`Phone: <a href="tel:${esc(SHOP.phone)}">${esc(SHOP.phone)}</a>`,`WhatsApp: <a href="https://wa.me/${esc(SHOP.whatsapp)}">Chat with us</a>`,SHOP.address&&`Address: ${esc(SHOP.address)}`].filter(Boolean).join("<br>");
+$("since").textContent="Since "+(SHOP.since||"1940");$("tag").textContent=SHOP.tagline||"Trust in every pack";
