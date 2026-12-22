@@ -2,8 +2,8 @@
   "name": "ray-brothers-shop",
   "version": "1.0.0",
   "private": true,
-  "description": "Static shop site (no build needed)",
+  "description": "Static shop site",
   "scripts": {
-    "build": "echo Static site, no build needed"
+    "build": "rm -rf dist && mkdir dist && cp *.html *.js *.css dist/"
   }
 }
