@@ -48,3 +48,14 @@ function go(i){si=(i+slides.length)%slides.length;$("track").style.transform=`tr
 $("dots").onclick=e=>{const i=e.target.dataset.s;if(i!==undefined){go(+i);run()}};
 let x0=null;$("slider").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
 $("slider").addEventListener("touchend",e=>{if(x0===null||slides.length<2)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(si+(dx<0?1:-1));run()}x0=null});
+
+let mem=[],mi=0,mt;
+const mrun=()=>{clearInterval(mt);if(mem.length>1)mt=setInterval(()=>mgo(mi+1),4500)};
+onSnapshot(collection(db,"team"),s=>{mem=s.docs.map(d=>d.data()).filter(m=>m.active&&m.name).sort((a,b)=>(a.order||0)-(b.order||0));mbuild()},()=>{});
+function mbuild(){const t=$("team");clearInterval(mt);if(!mem.length){t.classList.add("hide");return}t.classList.remove("hide");
+$("ttrack").innerHTML=mem.map(m=>`<div class="tslide">${m.photo?`<img class="avatar" src="${esc(m.photo)}" alt="${esc(m.name)}" onerror="this.style.visibility='hidden'">`:`<div class="avatar ini">${esc(m.name[0].toUpperCase())}</div>`}<h4>${esc(m.name)}</h4><b>${esc(m.role||"")}</b><p>${esc(m.about||"")}</p></div>`).join("");
+$("tdots").innerHTML=mem.length>1?mem.map((_,i)=>`<button data-m="${i}" aria-label="Member ${i+1}"></button>`).join(""):"";mgo(0);mrun()}
+function mgo(i){mi=(i+mem.length)%mem.length;$("ttrack").style.transform=`translateX(-${mi*100}%)`;[...$("tdots").children].forEach((d,k)=>d.classList.toggle("on",k===mi))}
+$("tdots").onclick=e=>{const i=e.target.dataset.m;if(i!==undefined){mgo(+i);mrun()}};
+let tx=null;const ts=document.querySelector(".tslider");ts.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+ts.addEventListener("touchend",e=>{if(tx===null||mem.length<2)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40){mgo(mi+(dx<0?1:-1));mrun()}tx=null});
