@@ -12,9 +12,10 @@ $("login").classList.toggle("hide",!!ok);$("app").classList.toggle("hide",!ok);$
 if(u&&!ok){$("lerr").textContent="This account is not the admin.";signOut(auth)}
 if(ok){unsub.push(onSnapshot(collection(db,"products"),s=>products(s.docs.map(d=>({id:d.id,...d.data()})))));
 unsub.push(onSnapshot(query(collection(db,"orders"),orderBy("createdAt","desc")),s=>orders(s.docs.map(d=>d.data()))));
-unsub.push(onSnapshot(query(collection(db,"banners"),orderBy("order")),s=>banners(s.docs.map(d=>({id:d.id,...d.data()})))))}});
-const tab=n=>{["dash","items","bn"].forEach((id,k)=>$(id).classList.toggle("hide",n!=k+1));[1,2,3].forEach(k=>$("t"+k).classList.toggle("on",n==k))};
-$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);
+unsub.push(onSnapshot(query(collection(db,"banners"),orderBy("order")),s=>banners(s.docs.map(d=>({id:d.id,...d.data()})))));
+unsub.push(onSnapshot(query(collection(db,"team"),orderBy("order")),s=>team(s.docs.map(d=>({id:d.id,...d.data()})))))}});
+const tab=n=>{["dash","items","bn","tm"].forEach((id,k)=>$(id).classList.toggle("hide",n!=k+1));[1,2,3,4].forEach(k=>$("t"+k).classList.toggle("on",n==k))};
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);$("t3").onclick=()=>tab(3);$("t4").onclick=()=>tab(4);
 $("add").onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,"products"),{name:$("n").value.trim(),price:+$("p").value,stock:+$("s").value,image:$("i").value.trim(),category:$("c").value.trim(),unit:$("u").value.trim(),minQty:Math.max(1,+$("m").value||1)});e.target.reset()};
 function products(L){
 $("plist").innerHTML="<tr><th>Name</th><th>Price ₹</th><th>Stock</th><th>Category</th><th>Unit</th><th>Min qty</th><th>Image URL</th><th></th></tr>"+L.map(p=>`<tr data-id="${p.id}"><td><input value="${esc(p.name)}" data-f="name"></td><td><input type="number" step="0.01" value="${Number(p.price)}" data-f="price"></td><td><input type="number" value="${Number(p.stock)}" data-f="stock"></td><td><input value="${esc(p.category||"")}" data-f="category"></td><td><input value="${esc(p.unit||"")}" data-f="unit"></td><td><input type="number" min="1" value="${Number(p.minQty||1)}" data-f="minQty"></td><td><input value="${esc(p.image||"")}" data-f="image"></td><td><button data-save>Save</button> <button data-del class="danger">Delete</button></td></tr>`).join("");
@@ -35,3 +36,9 @@ function banners(L){$("blist").innerHTML="<tr><th>Preview</th><th>Caption</th><t
 $("blist").onclick=async e=>{const tr=e.target.closest("tr"),id=tr&&tr.dataset.id;if(!id)return;
 if(e.target.dataset.del!==undefined){if(confirm("Delete this banner?"))await deleteDoc(doc(db,"banners",id))}
 if(e.target.dataset.save!==undefined){const v={};tr.querySelectorAll("input").forEach(i=>v[i.dataset.f]=i.type=="checkbox"?i.checked:i.type=="number"?+i.value:i.value.trim());await updateDoc(doc(db,"banners",id),v);e.target.textContent="Saved";setTimeout(()=>e.target.textContent="Save",1200)}};
+
+$("addm").onsubmit=async e=>{e.preventDefault();await addDoc(collection(db,"team"),{photo:$("mp").value.trim(),name:$("mn").value.trim(),role:$("mr").value.trim(),about:$("mw").value.trim(),order:+$("mo").value||1,active:true});e.target.reset()};
+function team(L){$("mlist").innerHTML="<tr><th>Photo</th><th>Name</th><th>Position</th><th>Words</th><th>Order</th><th>Show</th><th>Photo link</th><th></th></tr>"+L.map(m=>`<tr data-id="${m.id}"><td><img src="${esc(m.photo||"")}" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:50%;background:#ddd"></td><td><input value="${esc(m.name||"")}" data-f="name"></td><td><input value="${esc(m.role||"")}" data-f="role"></td><td><input value="${esc(m.about||"")}" data-f="about"></td><td><input type="number" min="1" value="${Number(m.order||1)}" data-f="order"></td><td><input type="checkbox" data-f="active" ${m.active?"checked":""}></td><td><input value="${esc(m.photo||"")}" data-f="photo"></td><td><button data-save>Save</button> <button data-del class="danger">Delete</button></td></tr>`).join("")}
+$("mlist").onclick=async e=>{const tr=e.target.closest("tr"),id=tr&&tr.dataset.id;if(!id)return;
+if(e.target.dataset.del!==undefined){if(confirm("Delete this member?"))await deleteDoc(doc(db,"team",id))}
+if(e.target.dataset.save!==undefined){const v={};tr.querySelectorAll("input").forEach(i=>v[i.dataset.f]=i.type=="checkbox"?i.checked:i.type=="number"?+i.value:i.value.trim());await updateDoc(doc(db,"team",id),v);e.target.textContent="Saved";setTimeout(()=>e.target.textContent="Save",1200)}};
