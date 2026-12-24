@@ -34,7 +34,7 @@ catch(x){$("err").textContent="Could not place order ("+(x.code||"error")+"). St
 const mn=$("menu");$("menuBtn").onclick=()=>{mn.classList.toggle("hide");$("menuBtn").setAttribute("aria-expanded",!mn.classList.contains("hide"))};
 mn.onclick=e=>{const a=e.target.closest("a");if(!a)return;mn.classList.add("hide");if(a.dataset.go==="home"){e.preventDefault();cat="All";draw();scrollTo({top:0,behavior:"smooth"})}};
 $("aboutTxt").textContent=SHOP.about||"Ray Brother's is your neighbourhood general store for daily needs and packing items.";
-$("contactTxt").innerHTML=[SHOP.phone&&`Phone: <a href="tel:${esc(SHOP.phone)}">${esc(SHOP.phone)}</a>`,`WhatsApp: <a href="https://wa.me/${esc(SHOP.whatsapp)}">Chat with us</a>`,SHOP.address&&`Address: ${esc(SHOP.address)}`].filter(Boolean).join("<br>");
+$("contactTxt").innerHTML=[SHOP.phone&&`Phone: <a href="tel:${esc(SHOP.phone)}">${esc(SHOP.phone)}</a>`,`WhatsApp: <a href="https://wa.me/${esc(SHOP.whatsapp)}">Chat with us</a>`,SHOP.email&&`Email: <a href="mailto:${esc(SHOP.email)}">${esc(SHOP.email)}</a>`,SHOP.address&&`Address: ${esc(SHOP.address)}`].filter(Boolean).join("<br>");
 $("since").textContent="Since "+(SHOP.since||"1940");$("tag").textContent=SHOP.tagline||"Trust in every pack";
 
 let slides=[],si=0,timer;
@@ -59,3 +59,11 @@ function mgo(i){mi=(i+mem.length)%mem.length;$("ttrack").style.transform=`transl
 $("tdots").onclick=e=>{const i=e.target.dataset.m;if(i!==undefined){mgo(+i);mrun()}};
 let tx=null;const ts=document.querySelector(".tslider");ts.addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
 ts.addEventListener("touchend",e=>{if(tx===null||mem.length<2)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40){mgo(mi+(dx<0?1:-1));mrun()}tx=null});
+
+$("yr").textContent=new Date().getFullYear();
+$("fname").textContent=$("fname2").textContent=SHOP.name;
+$("ftag").textContent="Since "+(SHOP.since||"1940")+" · "+(SHOP.tagline||"Trust in every pack");
+$("fcontact").innerHTML=[SHOP.address&&`<span class="ic">📍</span><span>${esc(SHOP.address)}</span>`,SHOP.phone&&`<span class="ic">📞</span><a href="tel:${esc(SHOP.phone)}">${esc(SHOP.phone)}</a>`,SHOP.email&&`<span class="ic">✉️</span><a href="mailto:${esc(SHOP.email)}">${esc(SHOP.email)}</a>`,`<span class="ic">💬</span><a href="https://wa.me/${esc(SHOP.whatsapp)}">Chat on WhatsApp</a>`].filter(Boolean).map(x=>`<div class="crow">${x}</div>`).join("");
+document.querySelector(".foot").onclick=e=>{const a=e.target.closest("a");if(a&&a.dataset.go==="home"){e.preventDefault();cat="All";draw();scrollTo({top:0,behavior:"smooth"})}};
+addEventListener("scroll",()=>$("up").classList.toggle("hide",scrollY<300),{passive:true});
+$("up").onclick=()=>scrollTo({top:0,behavior:"smooth"});
