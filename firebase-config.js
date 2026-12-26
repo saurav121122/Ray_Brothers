@@ -6,5 +6,11 @@ export const firebaseConfig = {
   appId: "1:139940011217:web:d57fe7dcef6c0b5a8fb9f0"
 };
 // 2) Shop settings. whatsapp = country code + number, digits only (India: 91XXXXXXXXXX)
-export const SHOP = { name: "Ray Brother's", whatsapp: "+91 9875431857", adminEmail: "samsundar121122@gmail.com",
-  phone: "+919883214751", address: "54/2 DC Day Road, Dhapa, Kolkata-015", about: "Ray Brother's is your neighbourhood general store for daily needs and packing items." };
+// Admin access is enforced in firestore.rules (not in this public client file).
+export const SHOP = {
+  name: "Ray Brother's",
+  whatsapp: "919875431857",
+  phone: "+919883214751",
+  address: "54/2 DC Day Road, Dhapa, Kolkata-015",
+  about: "Ray Brother's is your neighbourhood general store for daily needs and packing items."
+};

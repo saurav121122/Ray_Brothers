@@ -1,12 +1,104 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><link rel="stylesheet" href="style.css"></head><body>
-<header><h1>Admin</h1><span><a href="index.html">View shop</a><button id="out" class="hide">Log out</button></span></header>
-<main>
-<form id="login" style="display:grid;gap:10px;max-width:340px"><h2>Admin login</h2><input id="em" type="email" placeholder="Email" autocomplete="off" required><input id="pw" type="password" placeholder="Password" autocomplete="new-password" required><p id="lerr" class="err"></p><button class="pri">Log in</button></form>
-<div id="app" class="hide">
-<div class="tabs"><button id="t1" class="on">Dashboard</button><button id="t2">Items</button><button id="t3">Banners</button><button id="t4">Team</button></div>
-<section id="dash"><div class="stats" id="stats"></div><h2>Revenue, last 7 days</h2><div class="bars" id="bars"></div><h2>Top items</h2><div class="wrap"><table id="top"></table></div><h2>Low stock (5 or fewer)</h2><div class="wrap"><table id="low"></table></div><h2>Recent orders</h2><div class="wrap"><table id="orders"></table></div></section>
-<section id="bn" class="hide"><h2>Add banner</h2><form id="addb" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><input id="bi" placeholder="Banner image link" required><input id="bt" placeholder="Caption (optional)"><input id="bl" placeholder="Click link (optional)"><input id="bo" type="number" min="1" step="1" value="1" title="Order: 1 shows first"><button class="pri">Add banner</button></form><p>Best size: 1200 x 600 pixels. Only banners with Show ticked appear in the slideshow, in Order number sequence.</p><h2>All banners</h2><div class="wrap"><table id="blist"></table></div></section>
-<section id="tm" class="hide"><h2>Add team member</h2><form id="addm" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><input id="mp" placeholder="Photo link (square photo)"><input id="mn" placeholder="Name" required><input id="mr" placeholder="Position (e.g. Owner)"><input id="mw" placeholder="Few words about his work"><input id="mo" type="number" min="1" step="1" value="1" title="Order: 1 shows first"><button class="pri">Add member</button></form><p>Only members with Show ticked appear in the About section, in Order number sequence.</p><h2>All members</h2><div class="wrap"><table id="mlist"></table></div></section>
-<section id="items" class="hide"><h2>Add item</h2><form id="add" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><input id="n" placeholder="Name" required><input id="p" type="number" min="0" step="0.01" placeholder="Price ₹" required><input id="s" type="number" min="0" step="1" placeholder="Stock" required><input id="c" placeholder="Category" list="cl"><datalist id="cl"><option>Grocery<option>Household<option>Packing Material<option>Stationery</datalist><input id="u" placeholder="Unit (kg, pack of 10)"><input id="m" type="number" min="1" step="1" value="1" title="Minimum order quantity" placeholder="Min order qty"><input id="i" placeholder="Image URL (optional)"><button class="pri">Add item</button></form>
-<h2>All items</h2><div class="wrap"><table id="plist"></table></div></section></div></main>
-<script type="module" src="admin.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin — Ray Brother's</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a8a'/%3E%3Ctext x='50%25' y='56%25' font-size='34' font-family='sans-serif' font-weight='bold' fill='%23fde68a' text-anchor='middle' dominant-baseline='middle'%3ERB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Admin</h1>
+    <span>
+      <a href="index.html">View shop</a>
+      <button id="out" type="button" class="hide">Log out</button>
+    </span>
+  </header>
+
+  <main>
+    <form id="login" style="display:grid;gap:10px;max-width:340px">
+      <h2>Admin login</h2>
+      <input id="em" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+      <p id="lerr" class="err"></p>
+      <button id="loginBtn" type="submit" class="pri">Log in</button>
+    </form>
+
+    <div id="app" class="hide">
+      <div class="tabs">
+        <button id="t1" type="button" class="on">Dashboard</button>
+        <button id="t2" type="button">Items</button>
+        <button id="t3" type="button">Banners</button>
+        <button id="t4" type="button">Team</button>
+      </div>
+      <p id="aerr" class="err"></p>
+
+      <section id="dash">
+        <div class="stats" id="stats"></div>
+        <h2>Revenue, last 7 days</h2>
+        <div class="bars" id="bars"></div>
+        <h2>Top items</h2>
+        <div class="wrap"><table id="top"></table></div>
+        <h2>Low stock (5 or fewer)</h2>
+        <div class="wrap"><table id="low"></table></div>
+        <h2>Recent orders <button id="oall" type="button" style="font-size:.82rem;padding:4px 10px;margin-left:8px" class="hide">Show all</button></h2>
+        <div class="wrap"><table id="orders"></table></div>
+      </section>
+
+      <section id="bn" class="hide">
+        <h2>Add banner</h2>
+        <form id="addb" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+          <input id="bi" placeholder="Banner image link" required>
+          <input id="bt" placeholder="Caption (optional)">
+          <input id="bl" placeholder="Click link (optional)">
+          <input id="bo" type="number" min="1" step="1" value="1" title="Order: 1 shows first" required>
+          <button type="submit" class="pri">Add banner</button>
+        </form>
+        <p>Best size: 1200 x 600 pixels. Only banners with Show ticked appear in the slideshow, in Order number sequence.</p>
+        <h2>All banners</h2>
+        <div class="wrap"><table id="blist"></table></div>
+      </section>
+
+      <section id="tm" class="hide">
+        <h2>Add team member</h2>
+        <form id="addm" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+          <input id="mp" placeholder="Photo link (square photo)">
+          <input id="mn" placeholder="Name" required>
+          <input id="mr" placeholder="Position (e.g. Owner)">
+          <input id="mw" placeholder="Few words about their work">
+          <input id="mo" type="number" min="1" step="1" value="1" title="Order: 1 shows first" required>
+          <button type="submit" class="pri">Add member</button>
+        </form>
+        <p>Only members with Show ticked appear in the About section, in Order number sequence.</p>
+        <h2>All members</h2>
+        <div class="wrap"><table id="mlist"></table></div>
+      </section>
+
+      <section id="items" class="hide">
+        <h2>Add item</h2>
+        <form id="add" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+          <input id="n" placeholder="Name" required>
+          <input id="p" type="number" min="0" step="0.01" placeholder="Price ₹" required>
+          <input id="s" type="number" min="0" step="1" placeholder="Stock" required>
+          <input id="c" placeholder="Category" list="cl">
+          <datalist id="cl">
+            <option value="Grocery"></option>
+            <option value="Household"></option>
+            <option value="Packing Material"></option>
+            <option value="Stationery"></option>
+          </datalist>
+          <input id="u" placeholder="Unit (kg, pack of 10)">
+          <input id="m" type="number" min="1" step="1" value="1" title="Minimum order quantity" placeholder="Min order qty" required>
+          <input id="i" placeholder="Image URL (optional)">
+          <button type="submit" class="pri">Add item</button>
+        </form>
+        <h2>All items</h2>
+        <div class="wrap"><table id="plist"></table></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
