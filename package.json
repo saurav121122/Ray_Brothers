@@ -4,6 +4,6 @@
   "private": true,
   "description": "Static shop site",
   "scripts": {
-    "build": "rm -rf dist && mkdir dist && cp *.html *.js *.css dist/ && (cp -r images dist/ 2>/dev/null || true)"
+    "build": "rm -rf dist && mkdir -p dist && cp *.html *.js *.css dist/ && (cp -r images dist/ 2>/dev/null || true)"
   }
 }
