@@ -44,6 +44,7 @@ const flashBtn = (btn, text = "Saved") => {
 
 let unsub = [];
 let allOrders = [];
+let allProducts = [];
 let showAllOrders = false;
 
 $("login").onsubmit = async e => {
@@ -204,9 +205,15 @@ $("add").onsubmit = async e => {
   }
 };
 
+$("pq").oninput = () => products(allProducts);
+
 function products(L) {
+  const q = ($("pq").value || "").trim().toLowerCase();
+  const shown = q
+    ? L.filter(p => String(p.name || "").toLowerCase().includes(q) || String(p.category || "").toLowerCase().includes(q))
+    : L;
   $("plist").innerHTML = "<tr><th>Name</th><th>Price ₹</th><th>Stock</th><th>Category</th><th>Unit</th><th>Min qty</th><th>Image URL</th><th></th></tr>" +
-    L.map(p => `<tr data-id="${esc(p.id)}">
+    (shown.map(p => `<tr data-id="${esc(p.id)}">
       <td><input value="${esc(p.name)}" data-f="name"></td>
       <td><input type="number" min="0" step="0.01" value="${Number(p.price) || 0}" data-f="price"></td>
       <td><input type="number" min="0" step="1" value="${Number(p.stock) || 0}" data-f="stock"></td>
@@ -215,7 +222,7 @@ function products(L) {
       <td><input type="number" min="1" step="1" value="${Math.max(1, Number(p.minQty) || 1)}" data-f="minQty"></td>
       <td><input value="${esc(p.image || "")}" data-f="image"></td>
       <td><button type="button" data-save>Save</button> <button type="button" data-del class="danger">Delete</button></td>
-    </tr>`).join("");
+    </tr>`).join("") || '<tr><td colspan="8" class="mut">No matching items.</td></tr>');
 
   const lowItems = L.filter(p => (Number(p.stock) || 0) <= 5);
   $("low").innerHTML = "<tr><th>Item</th><th>Stock</th></tr>" +
