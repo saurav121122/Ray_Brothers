@@ -63,6 +63,25 @@ const save = () => {
 const minOf = p => Math.max(1, Math.floor(Number(p.minQty) || 1));
 const stockOf = p => Math.max(0, Math.floor(Number(p.stock) || 0));
 
+// Bulk (slab) pricing: p.tiers = [{min, price}]; quantity >= min gets that price
+const tiersOf = p => (Array.isArray(p.tiers) ? p.tiers : [])
+  .map(t => ({ min: Math.floor(Number(t.min)), price: Number(t.price) }))
+  .filter(t => t.min > 1 && t.price > 0)
+  .sort((a, b) => a.min - b.min);
+const unitPrice = (p, q) => {
+  let pr = Number(p.price) || 0;
+  for (const t of tiersOf(p)) if (q >= t.min) pr = t.price;
+  return pr;
+};
+const bulkHtml = p => {
+  const t = tiersOf(p);
+  return t.length ? `<small class="bulk">Bulk: ${t.map(x => `${x.min}+ ₹${money(x.price)}`).join(" · ")}</small>` : "";
+};
+const nextHint = (p, q) => {
+  const t = tiersOf(p).find(x => x.min > q);
+  return t ? `<br><small class="bulk">Add ${t.min - q} more for ₹${money(t.price)} each</small>` : "";
+};
+
 const lines = () => Object.entries(cart)
   .map(([id, q]) => ({ p: products.find(x => x.id === id), qty: Math.floor(Number(q) || 0) }))
   .filter(l => {
@@ -125,6 +144,7 @@ function draw() {
       ${imgHtml}
       <h3>${esc(p.name || "Unnamed item")}</h3>
       <p>₹${money(p.price)}${p.unit ? " / " + esc(p.unit) : ""}</p>
+      ${bulkHtml(p)}
       ${min > 1 ? `<small class="mut">Minimum order: ${min}</small>` : ""}
       ${st >= min
         ? `<button type="button" data-add="${esc(p.id)}">${inCart ? `Add more (${inCart})` : "Add to cart"}</button>`
@@ -138,7 +158,7 @@ function drawCart() {
   $("cnt").textContent = L.reduce((a, l) => a + l.qty, 0);
   $("lines").innerHTML = L.map(l => `
     <div class="line">
-      <span>${esc(l.p.name || "Item")}<br>₹${money(l.p.price)}${l.p.unit ? " / " + esc(l.p.unit) : ""}</span>
+      <span>${esc(l.p.name || "Item")}<br>₹${money(unitPrice(l.p, l.qty))}${unitPrice(l.p, l.qty) < (Number(l.p.price) || 0) ? ` <s>₹${money(l.p.price)}</s> bulk rate` : ""}${l.p.unit ? " / " + esc(l.p.unit) : ""}${nextHint(l.p, l.qty)}</span>
       <span>
         <button type="button" data-dec="${esc(l.p.id)}" aria-label="Decrease quantity">−</button>
         ${l.qty}
@@ -146,7 +166,7 @@ function drawCart() {
       </span>
     </div>
   `).join("") || "<p>Your cart is empty.</p>";
-  $("tot").textContent = money(L.reduce((a, l) => a + l.qty * (Number(l.p.price) || 0), 0));
+  $("tot").textContent = money(L.reduce((a, l) => a + l.qty * unitPrice(l.p, l.qty), 0));
 }
 
 function setQty(id, n) {
@@ -243,7 +263,7 @@ $("f").onsubmit = async e => {
   const items = lines().map(l => ({
     id: l.p.id,
     name: String(l.p.name || "Item"),
-    price: Number(l.p.price) || 0,
+    price: unitPrice(l.p, l.qty),
     unit: String(l.p.unit || ""),
     qty: l.qty
   }));
