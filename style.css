@@ -235,3 +235,42 @@ h2 { margin: 18px 0 8px; font-size: 1.1rem; }
 .thumb-b { width: 90px; height: 45px; object-fit: cover; border-radius: 4px; background: var(--line); display: block; }
 .thumb-m { width: 46px; height: 46px; object-fit: cover; border-radius: 50%; background: var(--line); display: block; }
 .thumb-ini { display: grid; place-items: center; font-weight: 700; color: #7e22ce; background: #e9d5ff; }
+
+/* ===== UI polish (paste at the very end of style.css) ===== */
+:root{--r:16px;--shadow:0 6px 20px rgba(60,30,110,.12)}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:#e9d5ff}
+button{min-height:42px;border-radius:12px;font-weight:600;transition:transform .12s,box-shadow .12s,background .12s}
+button:active{transform:scale(.97)}
+.dots button,.tdots button{min-height:0;border-radius:50%}
+.dots button.on,.tdots button.on{border-radius:9px}
+input:focus{border-color:#a855f7;box-shadow:0 0 0 3px #e9d5ff;outline:none}
+header{padding:12px 16px;box-shadow:0 4px 18px rgba(30,20,80,.25)}
+header h1{font-size:1.45rem;font-weight:800}
+#cartBtn,#menuBtn{background:#fff;color:#4c1d95;border:0;border-radius:99px;box-shadow:0 2px 8px #0003}
+#cartBtn{padding:0 18px}#menuBtn{width:46px;padding:0}
+main{padding:16px 14px}
+#q{padding:13px 16px 13px 46px;border-radius:14px;border:1px solid #e9d5ff;box-shadow:var(--shadow);font-size:1rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237e22ce' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px center/20px}
+.slider{border-radius:var(--r);box-shadow:var(--shadow);margin-top:14px}
+.tabs button{padding:8px 16px;min-height:38px;font-weight:600;box-shadow:0 1px 4px #0001}
+.grid{gap:14px;margin-top:12px}
+.card{border-radius:var(--r);padding:10px 10px 12px;box-shadow:var(--shadow);border:1px solid #f1e8ff}
+.card img{border-radius:12px}
+.card h3{font-size:.98rem;font-weight:700;margin-top:6px}
+.card p{color:var(--acc);font-size:1.12rem;font-weight:800}
+.card small{color:var(--mut)}
+.card button{margin-top:auto;width:100%;background:linear-gradient(135deg,#ea580c,#c2410c);border:0;color:#fff;box-shadow:0 4px 10px rgba(194,65,12,.3)}
+.card .err{margin-top:auto;background:#fee2e2;border-radius:10px;padding:9px;text-align:center;font-weight:600}
+.pri{background:linear-gradient(135deg,#ea580c,#c2410c);border:0;color:#fff;box-shadow:0 4px 10px rgba(194,65,12,.3)}
+.drawer{border-radius:20px 0 0 20px;box-shadow:-8px 0 32px rgba(0,0,0,.25)}
+.line{padding:12px 0}
+.line button{width:34px;min-height:34px;padding:0;border-radius:50%;background:#f3e8ff;border:0;color:#6b21a8}
+.modal form{border-radius:20px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal input{padding:12px 14px;border-radius:12px}
+.info,.tslider{border-radius:var(--r);box-shadow:var(--shadow)}
+.foot{border-radius:24px 24px 0 0}
+.menu{border-radius:14px}
+@media(max-width:700px){#cats{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding:2px 14px 6px 0}#cats::-webkit-scrollbar{display:none}#cats button{flex:none;white-space:nowrap}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
