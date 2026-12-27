@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
@@ -157,6 +156,26 @@ $("oall").onclick = () => {
   showAllOrders = !showAllOrders;
   renderOrders();
 };
+// Bulk rates: "10:95, 50:90" -> [{min:10, price:95}, {min:50, price:90}]. Returns null if the text is invalid.
+const parseTiers = text => {
+  const s = String(text || "").trim();
+  if (!s) return [];
+  const out = [];
+  for (const part of s.split(",")) {
+    const m = part.trim().match(/^(\d+)\s*:\s*(\d+(?:\.\d+)?)$/);
+    if (!m) return null;
+    const min = Number(m[1]);
+    const price = Number(m[2]);
+    if (min < 2 || price <= 0) return null;
+    out.push({ min, price });
+  }
+  out.sort((a, b) => a.min - b.min);
+  for (let i = 1; i < out.length; i++) {
+    if (out[i].min === out[i - 1].min || out[i].price >= out[i - 1].price) return null;
+  }
+  return out;
+};
+const tiersText = p => (Array.isArray(p.tiers) ? p.tiers : []).map(t => `${t.min}:${t.price}`).join(", ");
 // Products
 function validateProduct(v) {
   if (!v.name) return "Item name is required.";
@@ -164,6 +183,8 @@ function validateProduct(v) {
   if (!Number.isInteger(v.stock) || v.stock < 0) return "Stock must be a whole number (0 or higher).";
   if (!Number.isInteger(v.minQty) || v.minQty < 1) return "Min order qty must be a whole number (1 or higher).";
   if (v.image && !isSafeUrl(v.image)) return "Image URL is invalid.";
+  if (v.tiers === null) return "Bulk rates must look like 10:95, 50:90 (quantity:price). Quantity must be 2 or more, and the price must go down as quantity goes up.";
+  if (v.tiers && v.tiers.some(t => t.price >= v.price)) return "Each bulk price must be lower than the normal price.";
   return "";
 }
 $("add").onsubmit = async e => {
@@ -176,7 +197,8 @@ $("add").onsubmit = async e => {
     image: $("i").value.trim(),
     category: $("c").value.trim(),
     unit: $("u").value.trim(),
-    minQty: Number($("m").value)
+    minQty: Number($("m").value),
+    tiers: parseTiers($("br").value)
   };
   const err = validateProduct(data);
   if (err) { showErr(err); return; }
@@ -193,7 +215,7 @@ $("add").onsubmit = async e => {
   }
 };
 function products(L) {
-  $("plist").innerHTML = "<tr><th>Name</th><th>Price ₹</th><th>Stock</th><th>Category</th><th>Unit</th><th>Min qty</th><th>Image URL</th><th></th></tr>" +
+  $("plist").innerHTML = "<tr><th>Name</th><th>Price ₹</th><th>Stock</th><th>Category</th><th>Unit</th><th>Min qty</th><th>Bulk rates (qty:price)</th><th>Image URL</th><th></th></tr>" +
     L.map(p => `<tr data-id="${esc(p.id)}">
       <td><input value="${esc(p.name)}" data-f="name"></td>
       <td><input type="number" min="0" step="0.01" value="${Number(p.price) || 0}" data-f="price"></td>
@@ -201,6 +223,7 @@ function products(L) {
       <td><input value="${esc(p.category || "")}" data-f="category" list="cl"></td>
       <td><input value="${esc(p.unit || "")}" data-f="unit"></td>
       <td><input type="number" min="1" step="1" value="${Math.max(1, Number(p.minQty) || 1)}" data-f="minQty"></td>
+      <td><input value="${esc(tiersText(p))}" data-f="tiers" placeholder="10:95, 50:90"></td>
       <td><input value="${esc(p.image || "")}" data-f="image"></td>
       <td><button type="button" data-save>Save</button> <button type="button" data-del class="danger">Delete</button></td>
     </tr>`).join("");
@@ -232,6 +255,7 @@ $("plist").onclick = async e => {
     tr.querySelectorAll("input").forEach(i => {
       v[i.dataset.f] = i.type === "number" ? Number(i.value) : i.value.trim();
     });
+    if ("tiers" in v) v.tiers = parseTiers(v.tiers);
     const err = validateProduct(v);
     if (err) { showErr(err); return; }
     btn.disabled = true;
