@@ -75,7 +75,7 @@ const unitPrice = (p, q) => {
 };
 const bulkHtml = p => {
   const t = tiersOf(p);
-  return t.length ? `<small class="bulk">Bulk: ${t.map(x => `${x.min}+ ₹${money(x.price)}`).join(" · ")}</small>` : "";
+  return t.length ? `<div class="bulks">${t.map(x => `<span class="dsc"><i class="bi">%</i><span>Buy ${x.min} or more at ₹${money(x.price)} each</span></span>`).join("")}</div>` : "";
 };
 const nextHint = (p, q) => {
   const t = tiersOf(p).find(x => x.min > q);
