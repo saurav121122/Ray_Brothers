@@ -41,6 +41,7 @@ const flashBtn = (btn, text = "Saved") => {
 };
 let unsub = [];
 let allOrders = [];
+let allProducts = [];
 let showAllOrders = false;
 $("login").onsubmit = async e => {
   e.preventDefault();
@@ -89,7 +90,10 @@ onAuthStateChanged(auth, u => {
   const startOtherListeners = () => {
     unsub.push(onSnapshot(
       collection(db, "products"),
-      s => products(s.docs.map(d => ({ id: d.id, ...d.data() }))),
+      s => {
+        allProducts = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        products(allProducts);
+      },
       err => showErr("Could not load items: " + (err.code || err.message))
     ));
     unsub.push(onSnapshot(
@@ -162,10 +166,10 @@ const parseTiers = text => {
   if (!s) return [];
   const out = [];
   for (const part of s.split(",")) {
-    const m = part.trim().match(/^(\d+)\s*:\s*(\d+(?:\.\d+)?)$/);
+    const m = part.trim().match(/^(\d+)\s*:\s*(\d+(?:\.\d{1,2})?)$/);
     if (!m) return null;
     const min = Number(m[1]);
-    const price = Number(m[2]);
+    const price = Math.round(Number(m[2]) * 100) / 100;
     if (min < 2 || price <= 0) return null;
     out.push({ min, price });
   }
@@ -175,7 +179,9 @@ const parseTiers = text => {
   }
   return out;
 };
-const tiersText = p => (Array.isArray(p.tiers) ? p.tiers : []).map(t => `${t.min}:${t.price}`).join(", ");
+const tiersText = p => (Array.isArray(p.tiers) ? p.tiers : [])
+  .filter(t => t && Number.isFinite(Number(t.min)) && Number.isFinite(Number(t.price)))
+  .map(t => `${t.min}:${t.price}`).join(", ");
 // Products
 function validateProduct(v) {
   if (!v.name) return "Item name is required.";
@@ -183,8 +189,9 @@ function validateProduct(v) {
   if (!Number.isInteger(v.stock) || v.stock < 0) return "Stock must be a whole number (0 or higher).";
   if (!Number.isInteger(v.minQty) || v.minQty < 1) return "Min order qty must be a whole number (1 or higher).";
   if (v.image && !isSafeUrl(v.image)) return "Image URL is invalid.";
-  if (v.tiers === null) return "Bulk rates must look like 10:95, 50:90 (quantity:price). Quantity must be 2 or more, and the price must go down as quantity goes up.";
+  if (v.tiers === null) return "Bulk rates must look like 10:95, 50:90 (quantity:price, up to 2 decimals). Quantity must be 2 or more, and price must go down as quantity goes up.";
   if (v.tiers && v.tiers.some(t => t.price >= v.price)) return "Each bulk price must be lower than the normal price.";
+  if (v.tiers && v.tiers.some(t => t.min <= v.minQty)) return "Each bulk quantity must be higher than Min order qty.";
   return "";
 }
 $("add").onsubmit = async e => {
@@ -214,9 +221,14 @@ $("add").onsubmit = async e => {
     if (btn) btn.disabled = false;
   }
 };
+$("pq").oninput = () => products(allProducts);
 function products(L) {
+  const q = ($("pq").value || "").trim().toLowerCase();
+  const shown = q
+    ? L.filter(p => String(p.name || "").toLowerCase().includes(q) || String(p.category || "").toLowerCase().includes(q))
+    : L;
   $("plist").innerHTML = "<tr><th>Name</th><th>Price ₹</th><th>Stock</th><th>Category</th><th>Unit</th><th>Min qty</th><th>Bulk rates (qty:price)</th><th>Image URL</th><th></th></tr>" +
-    L.map(p => `<tr data-id="${esc(p.id)}">
+    (shown.map(p => `<tr data-id="${esc(p.id)}">
       <td><input value="${esc(p.name)}" data-f="name"></td>
       <td><input type="number" min="0" step="0.01" value="${Number(p.price) || 0}" data-f="price"></td>
       <td><input type="number" min="0" step="1" value="${Number(p.stock) || 0}" data-f="stock"></td>
@@ -226,7 +238,7 @@ function products(L) {
       <td><input value="${esc(tiersText(p))}" data-f="tiers" placeholder="10:95, 50:90"></td>
       <td><input value="${esc(p.image || "")}" data-f="image"></td>
       <td><button type="button" data-save>Save</button> <button type="button" data-del class="danger">Delete</button></td>
-    </tr>`).join("");
+    </tr>`).join("") || '<tr><td colspan="9" class="mut">No matching items.</td></tr>');
   const lowItems = L.filter(p => (Number(p.stock) || 0) <= 5);
   $("low").innerHTML = "<tr><th>Item</th><th>Stock</th></tr>" +
     (lowItems.map(p => `<tr><td>${esc(p.name)}</td><td>${Number(p.stock) || 0}</td></tr>`).join("") ||
